@@ -1,9 +1,16 @@
 import sqlite3
-from bottle import route, run, debug, template, request, static_file, error
+from bottle import route, run, debug, template, request, view, static_file, error
 
 # only needed when you run Bottle on mod_wsgi
 from bottle import default_app
+@route('/')
+def home_page():
+    return template("home_page")
+    pass
 
+@route('/static/<filepath:path>')
+def load_static(filepath):
+    return static_file(filepath, root='./static')
 
 @route('/todo')
 def todo_list():
