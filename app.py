@@ -12,7 +12,7 @@ def home_page():
 def load_static(filepath):
     return static_file(filepath, root='./static')
 
-@route('/todo')
+@route('/edit')
 def todo_list():
 
     conn = sqlite3.connect('todo.db')
@@ -21,7 +21,7 @@ def todo_list():
     result = c.fetchall()
     c.close()
 
-    output = template('make_table', rows=result)
+    output = template('edit.hmtl', rows=result)
     return output
 
 
