@@ -19,7 +19,7 @@
     <input type="text" size="25" maxlength="100" name="task">
 </form>
 <br>
-<input type="submit" name="log in" value="log in"></input>
+<input type="submit" name="log in" value="log in">
 <br>
 <p>Search:</p>
 <form action="/new" method="GET">
