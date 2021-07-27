@@ -12,8 +12,8 @@ def home_page():
     c.execute("SELECT id, task FROM todo WHERE status LIKE '1'")
     result = c.fetchall()
     c.close()
-    output = template("home_page.tpl", rows=result)
-    return output    
+    output = template("home_page.tpl", rows=result,edit=true)
+    return output   
     pass
 
 
@@ -118,6 +118,6 @@ def mistake404(code):
 
 
 debug(True)
-run(host="0.0.0.0", reloader=True)
+run(host="0.0.0.0")
 # remember to remove reloader=True and debug(True) when you move your
 # application from development to a productive environment
