@@ -7,14 +7,30 @@ from bottle import default_app
 #Run default home page
 @route('/')
 def home_page():
-    conn = sqlite3.connect('todo.db')
-    c = conn.cursor()
-    c.execute("SELECT id, task FROM todo WHERE status LIKE '1'")
-    result = c.fetchall()
-    c.close()
-    output = template("home_page.tpl", rows=result,edit=True)
-    return output   
-    pass
+    if request.GET.save:
+        edit = request.GET.task.strip()
+        status = request.GET.status.strip()
+
+        if status == 'open':
+            status = 1
+        else:
+            status = 0
+
+        conn = sqlite3.connect('todo.db')
+        c = conn.cursor()
+        c.execute("UPDATE todo SET task = ?, status = ? WHERE id LIKE ?", (edit, status, no))
+        conn.commit()
+
+        return '<p>The item number %s was successfully updated</p>' % no
+    else:
+        conn = sqlite3.connect('todo.db')
+        c = conn.cursor()
+        c.execute("SELECT task, Time, Description FROM todo WHERE status LIKE '1'")
+        result = c.fetchall()
+        c.close()
+        output = template("home_page.tpl", rows=result,edit=True)
+        return output   
+        pass
 
 
 #Call static folder contents

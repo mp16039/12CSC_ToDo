@@ -125,35 +125,41 @@ Save
         <span onclick="document.getElementById('id01').style.display='none'" class="w3-button w3-display-topright">&times;</span>
         <h3 contenteditable>Schoolwork</h3>   
         <p>
+        <form action="/" method="GET">
         <!--table headers-->
         <table border="1">
         <tr class="header">
-        <th style="width:1%;">Id</th>
         <th style="width:10%;">Name</th>
         <th style="width:2%;">Date</th>
         <th style="width:10%;">Task</th>
+        <th style="width:1%;">Done:</th>
         </tr>
       <!--table content-->
       %for row in rows:
         <tr>
         %for col in row:
-          <td contenteditable=True>{{col}}</td>
+          <td contenteditable=True><input name="task" value="{{col}}" style="width:100%;"></td>
         %end
         </tr>
+
+      
       %end
       </table>
-      <button>Save</button>
+      </form>
+      <input type="submit" name="save" value="save">
       </p>  
       </div>
     </div>
   </div>
 </div>
-  <h3 contenteditable>Schoolwork</h3>    
+
+<!--uneditable-- page-->
+
+  <h3>Schoolwork</h3>    
       <p>
       <!--table headers-->
       <table border="1">
       <tr class="header">
-      <th style="width:1%;">Id</th>
       <th style="width:10%;">Name</th>
       <th style="width:2%;">Date</th>
       <th style="width:10%;">Task</th>
