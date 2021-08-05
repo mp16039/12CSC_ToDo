@@ -128,7 +128,7 @@ Save
         <form action="/" method="GET">
         <!--table headers-->
         <table border="1">
-        <tr class="header">
+        <tr class="header" style="overflow: scroll;">
         <th style="width:10%;">Name</th>
         <th style="width:2%;">Date</th>
         <th style="width:10%;">Task</th>
@@ -173,6 +173,9 @@ Save
         </tr>
       %end
       </table>
+      <form>
+      <input type="submit" name="addButton" value="addButton">
+      </form>
       </p>  
          
 </div>

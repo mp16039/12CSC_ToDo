@@ -4,6 +4,7 @@ from bottle import route, run, debug, template, request, view, static_file, erro
 # only needed when you run Bottle on mod_wsgi
 from bottle import default_app
 
+
 #Run default home page
 @route('/')
 def home_page():
@@ -22,15 +23,22 @@ def home_page():
         conn.commit()
 
         return '<p>The item number %s was successfully updated</p>' % no
-    else:
+
+    elif request.GET.addButton:
         conn = sqlite3.connect('todo.db')
         c = conn.cursor()
-        c.execute("SELECT task, Time, Description FROM todo WHERE status LIKE '1'")
-        result = c.fetchall()
-        c.close()
-        output = template("home_page.tpl", rows=result,edit=True)
-        return output   
-        pass
+        c.execute("INSERT INTO todo (task,status) VALUES (?,?)", ("-", "-"))
+        conn.commit()
+    else:
+        print("yooooo")
+    conn = sqlite3.connect('todo.db')
+    c = conn.cursor()
+    c.execute("SELECT task, Time, Description FROM todo WHERE status LIKE '1'")
+    result = c.fetchall()
+    c.close()
+    output = template("home_page.tpl", rows=result,edit=True)
+    return output   
+    pass
 
 
 #Call static folder contents
