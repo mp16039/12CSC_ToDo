@@ -1,11 +1,58 @@
 import sqlite3
-from bottle import route, run, debug, template, request, static_file, error
+from bottle import route, run, debug, template, request, view, static_file, error
 
 # only needed when you run Bottle on mod_wsgi
 from bottle import default_app
 
 
-@route('/todo')
+#Run default home page
+@route('/')
+def home_page():
+    if request.GET.save:
+        edit = request.GET.task.strip()
+        status = request.GET.status.strip()
+
+        if status == 'open':
+            status = 1
+        else:
+            status = 0
+
+        conn = sqlite3.connect('todo.db')
+        c = conn.cursor()
+        c.execute("UPDATE todo SET task = ?, status = ? WHERE id LIKE ?", (edit, status, no))
+        conn.commit()
+
+        return '<p>The item number %s was successfully updated</p>' % no
+
+    elif request.GET.addButton:
+        task = request.GET.task.strip()
+        time = request.GET.time.strip()
+        description = request.GET.description.strip()
+        conn = sqlite3.connect('todo.db')
+        c = conn.cursor()
+        c.execute("INSERT INTO todo (task, status, Time, Description) VALUES (?,?,?,?)", (task, "1", time, description))
+        conn.commit()
+    else:
+        print("yooooo")
+    conn = sqlite3.connect('todo.db')
+    c = conn.cursor()
+    c.execute("SELECT task, Time, Description FROM todo WHERE status LIKE '1'")
+    result = c.fetchall()
+    c.close()
+    output = template("home_page.tpl", rows=result,edit=True)
+    return output   
+    pass
+
+
+#Call static folder contents
+@route('/static/<filepath:path>')
+def load_static(filepath):
+    return static_file(filepath, root='./static')
+  
+    
+ 
+
+@route('/edit')
 def todo_list():
 
     conn = sqlite3.connect('todo.db')
@@ -14,7 +61,7 @@ def todo_list():
     result = c.fetchall()
     c.close()
 
-    output = template('make_table', rows=result)
+    output = template('edit.hmtl', rows=result)
     return output
 
 
@@ -64,21 +111,6 @@ def edit_item(no):
         cur_data = c.fetchone()
 
         return template('edit_task', old=cur_data, no=no)
-
-
-@route('/item<item:re:[0-9]+>')
-def show_item(item):
-
-        conn = sqlite3.connect('todo.db')
-        c = conn.cursor()
-        c.execute("SELECT task FROM todo WHERE id LIKE ?", (item,))
-        result = c.fetchall()
-        c.close()
-
-        if not result:
-            return 'This item number does not exist!'
-        else:
-            return 'Task: %s' % result[0]
 
 
 @route('/help')
