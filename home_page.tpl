@@ -158,6 +158,7 @@ Save
       <th style="width:1%;">Done</th>
       </tr>
       <!--table content-->
+      <form action="/" method="POST">
       %for row in rows:
       <tr>     
         <td>{{row[0]}}</td>
@@ -165,17 +166,15 @@ Save
         <td>{{row[2]}}</td> 
         <td><button onclick="document.getElementById('id:{{row[3]}}').style.display='block'" class="w3-button w3-black" style="width:100%;">Edit</button></td>
         <td>
-          <form action="/" method="POST">
-          <input type="submit" name="finalise" style="background-color:dark_green;width:100%;">
+   
           <select name="optionbox:{{row[3]}}">
           <option value="1">open</option>
           <option value="0">closed</option>
           </select>
-          </form>
         </td>
       </tr>  
       %end
-      <form action="/" method="POST">
+      
       <td><input name="new_task", value="", style="color:gray;width:100%;background-color:rgb(148, 220, 220)"></td>
       <td><input name="new_time", type="date", value="" style="colour:gray;width:100%;background-color:rgb(148, 220, 220)"></td>
       <td><input name="new_description", value="", style="color:gray;width:100%;background-color:rgb(148, 220, 220)"></td>
