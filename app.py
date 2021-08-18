@@ -1,105 +1,104 @@
 import sqlite3
-from bottle import route, run, debug, template, request, static_file, error
+from bottle import route, get, post, run, debug, template, request, view, static_file, error, redirect
 
 # only needed when you run Bottle on mod_wsgi
 from bottle import default_app
-
-
-@route('/todo')
-def todo_list():
-
+  
+def readallcontents():
     conn = sqlite3.connect('todo.db')
     c = conn.cursor()
-    c.execute("SELECT id, task FROM todo WHERE status LIKE '1'")
+    c.execute("SELECT task, Time, Description, id FROM todo WHERE status LIKE '1'")
     result = c.fetchall()
     c.close()
+    return result
 
-    output = template('make_table', rows=result)
+def readAllIds():
+    conn = sqlite3.connect('todo.db')
+    c = conn.cursor()
+    c.execute("SELECT id FROM todo WHERE status LIKE '1'")
+    result = c.fetchall()
+    c.close()
+    return result
+
+@get("/")
+def get_homepage():
+    result = readallcontents()
+    ids = readAllIds()
+    output = template("home_page.tpl", rows=result, ids=ids)
     return output
 
-
-@route('/new', method='GET')
-def new_item():
-
-    if request.GET.save:
-
-        new = request.GET.task.strip()
-        conn = sqlite3.connect('todo.db')
-        c = conn.cursor()
-
-        c.execute("INSERT INTO todo (task,status) VALUES (?,?)", (new, 1))
-        new_id = c.lastrowid
-
-        conn.commit()
-        c.close()
-
-        return '<p>The new task was inserted into the database, the ID is %s</p>' % new_id
-
-    else:
-        return template('new_task.tpl')
-
-
-@route('/edit/<no:int>', method='GET')
-def edit_item(no):
-
-    if request.GET.save:
-        edit = request.GET.task.strip()
-        status = request.GET.status.strip()
-
-        if status == 'open':
-            status = 1
+@post('/')
+def post_homepage():
+    ids = readAllIds()
+    print(ids)
+    #checks to update rows within a table
+    for id in ids:
+        id_number = str(id)[1]
+        print(id_number)
+        if request.forms.get(f"submit:{id_number}"):
+            print(id_number, "was chosen")
+            task = request.forms.get(f"edited_task:{id_number}")
+            time = request.forms.get(f"edited_time:{id_number}")
+            description = request.forms.get(f"edited_description:{id_number}")
+            print(task,time,description)
+            if task == "" or time == "" or description == "":
+                pass
+            else:
+                conn = sqlite3.connect('todo.db')
+                c = conn.cursor()
+                c.execute("UPDATE todo SET task = ?, status = ?, time = ?, description = ? WHERE id LIKE ?", (task, "1", time, description, id_number))
+                conn.commit()
+                c.close()
         else:
-            status = 0
+            print(id_number, "it failed")
+    #checks to remove rows from a table
+    if request.POST.get("finalise"):
+        for id in ids:
+            id_number = str(id)[1]
+            print(id_number)  
+            print(f"optionbox:{id_number}")
+            value = request.POST.get(f"optionbox:{id_number}")
+            print(value)
+            if request.POST.get(f"optionbox:{id_number}") == "0":
+                conn = sqlite3.connect('todo.db')
+                c = conn.cursor()
+                c.execute("UPDATE todo SET status = ? WHERE id LIKE ?", (value, id_number))
+                conn.commit()
+                c.close()
+            else:
+                pass
 
-        conn = sqlite3.connect('todo.db')
-        c = conn.cursor()
-        c.execute("UPDATE todo SET task = ?, status = ? WHERE id LIKE ?", (edit, status, no))
-        conn.commit()
-
-        return '<p>The item number %s was successfully updated</p>' % no
-    else:
-        conn = sqlite3.connect('todo.db')
-        c = conn.cursor()
-        c.execute("SELECT task FROM todo WHERE id LIKE ?", (str(no)))
-        cur_data = c.fetchone()
-
-        return template('edit_task', old=cur_data, no=no)
-
-
-@route('/item<item:re:[0-9]+>')
-def show_item(item):
-
-        conn = sqlite3.connect('todo.db')
-        c = conn.cursor()
-        c.execute("SELECT task FROM todo WHERE id LIKE ?", (item,))
-        result = c.fetchall()
-        c.close()
-
-        if not result:
-            return 'This item number does not exist!'
+    #checks to add a new row to the table
+    if request.forms.get("add_button"):
+        #collect parameters
+        task = request.forms.get("new_task").strip()
+        time = request.forms.get("new_time").strip()
+        description = request.forms.get("new_description").strip()
+        print("printing tasks:", task,time,description)
+        #checks if all parameters (contents) are filled
+        if task == "" or time == "" or description == "":
+            pass
         else:
-            return 'Task: %s' % result[0]
+            conn = sqlite3.connect('todo.db')
+            c = conn.cursor()
+            c.execute("INSERT INTO todo (task, status, time, description) VALUES (?,?,?,?)", (task, "1", time, description))
+            conn.commit()
+            c.close()
+    else:
+        pass
+    redirect('/')
+
+
 
 
 @route('/help')
-def help():
+def test():
+    return template("help.html")
 
-    static_file('help.html', root='.')
-
-
-@route('/json<json:re:[0-9]+>')
-def show_json(json):
-
-    conn = sqlite3.connect('todo.db')
-    c = conn.cursor()
-    c.execute("SELECT task FROM todo WHERE id LIKE ?", (json,))
-    result = c.fetchall()
-    c.close()
-
-    if not result:
-        return {'task': 'This item number does not exist!'}
-    else:
-        return {'task': result[0]}
+#Call static folder contents
+@route('/static/<filepath:path>')
+def load_static(filepath):
+    return static_file(filepath, root='./static')
 
 
 @error(403)
